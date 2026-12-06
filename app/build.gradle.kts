@@ -36,8 +36,8 @@ android {
         applicationId = "com.sosauce.cutecalc"
         minSdk = 24
         targetSdk = 37
-        versionCode = 50008
-        versionName = "4.2.3"
+        versionCode = 50009
+        versionName = "4.2.4"
         ndk {
             //noinspection ChromeOsAbiSupport
             abiFilters += arrayOf("arm64-v8a", "armeabi-v7a")
