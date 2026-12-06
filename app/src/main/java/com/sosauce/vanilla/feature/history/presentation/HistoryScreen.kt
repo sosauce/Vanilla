@@ -123,10 +123,7 @@ fun HistoryScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = pv.calculateTopPadding() + 16.dp,
-                    bottom = pv.calculateBottomPadding() + 16.dp
-                ),
+                contentPadding = pv,
                 state = lazyState
             ) {
                 if (sortedCalculations.isEmpty()) {

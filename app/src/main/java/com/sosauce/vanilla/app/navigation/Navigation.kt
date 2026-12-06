@@ -168,6 +168,11 @@ private fun MainDestination(
                 viewModel = viewModel,
                 onNavigate = onNavigate,
                 onHandleHistoryEvent = historyViewModel::handleHistoryEvent,
+                onGoToHistory = {
+                    scope.launch {
+                        yTranslation.animateTo(windowInfo.containerSize.height.toFloat(), bouncySpec())
+                    }
+                },
                 onUpdateDragAmount = { dragAmount ->
                     val value = (yTranslation.value + dragAmount).coerceAtLeast(0f)
 

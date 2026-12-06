@@ -2,6 +2,7 @@
 
 package com.sosauce.vanilla.feature.calculator.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -65,7 +66,8 @@ fun CalculatorScreen(
     onHandleHistoryEvent: (HistoryEvents)-> Unit,
     onNavigate: (NavKey) -> Unit,
     onUpdateDragAmount: (Float) -> Unit,
-    onDragStopped: suspend CoroutineScope.(Float) -> Unit
+    onDragStopped: suspend CoroutineScope.(Float) -> Unit,
+    onGoToHistory: () -> Unit
 ) {
     val decimalPreference by rememberDecimalSeparator()
     val groupingPreference by rememberGroupingSeparator()
@@ -283,6 +285,12 @@ fun CalculatorScreen(
                     BottomSheetDefaults.DragHandle(
                         color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
+                            .clickable(
+                                indication = null,
+                                interactionSource = null
+                            ) {
+                                onGoToHistory()
+                            }
                             .draggable(
                                 state = dragState,
                                 orientation = Orientation.Vertical,
