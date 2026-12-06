@@ -112,16 +112,21 @@ object Evaluator {
 
 }
 
+// Prevent factorial freezing the app
+private val MAX_FACTORIAL = BigInteger.valueOf(1_000)
 
 private fun fac(n: BigDecimal): BigDecimal {
     val limit = n.toBigIntegerExact()
+
+    require(limit <= MAX_FACTORIAL) { "Input too large (max $MAX_FACTORIAL)" }
+
     var result = BigInteger.ONE
     var i = BigInteger.ONE
     while (i < limit) {
-        i = i.add(BigInteger.ONE)
-        result = result.multiply(i)
+        i += BigInteger.ONE
+        result *= i
     }
-    return BigDecimal(result)
+    return result.toBigDecimal()
 }
 
 private fun BigDecimal.isWholeNumber(): Boolean {
