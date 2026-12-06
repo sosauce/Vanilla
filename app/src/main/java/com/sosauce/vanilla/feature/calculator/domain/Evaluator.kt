@@ -28,11 +28,7 @@ object Evaluator {
         unaryOperator {
             symbol = Tokens.FACTORIAL
             isPrefix = false
-            implementation = {
-                if (it < BigDecimal.ZERO) throw KevalInvalidArgumentException("Factorial of a negative number")
-                if (!it.isWholeNumber()) throw KevalInvalidArgumentException("Factorial of a non-integer")
-                fac(it)
-            }
+            implementation = { it.fac() }
         }
 
         unaryOperator {
@@ -61,7 +57,7 @@ object Evaluator {
         return@withContext try {
             if (formula.isEmpty()) return@withContext Result.success("")
             val result = KEVAL
-                .eval(formula.replace(Tokens.PI.toString(), "PI").handleRelativePercentage())
+                .eval(formula.expandRelativePercentages().replace(Tokens.PI.toString(), "PI"))
                 .setScale(precision, RoundingMode.HALF_EVEN)
                 .stripTrailingZeros().toPlainString()
             Result.success(result)
@@ -70,53 +66,84 @@ object Evaluator {
         }
     }
 
-    // We don't call "handleRelativePercentage" here to avoid recursive call
-    @JvmStatic
-    private fun evalParenthesis(formula: String): String {
-        val result = KEVAL.eval(formula)
-        return result.stripTrailingZeros().toPlainString()
-    }
+    private val numberRegex = Regex("""\d+(?:\.\d+)?""")
 
-    private fun String.handleRelativePercentage(): String {
-        val expression = processParenthesisExpression()
+    private fun Char.endsOperand() = isDigit() || this in ")!%π"
 
-        return relativePercentageRegex.replace(expression) { match ->
-            val firstOperand = match.groupValues[1]
-            val operator = match.groupValues[2]
-            val percentage = match.groupValues[3]
-
-            when (operator) {
-                "+" -> "$firstOperand + ($firstOperand * $percentage / 100)"
-                "-" -> "$firstOperand - ($firstOperand * $percentage / 100)"
-                "*" -> "$firstOperand * ($percentage / 100)"
-                else -> firstOperand
+    private fun String.closingParenthesisOf(open: Int): Int? {
+        var depth = 0
+        for (i in open until length) {
+            when (this[i]) {
+                '(' -> depth++
+                ')' -> if (--depth == 0) return i
             }
-
         }
-
+        return null
     }
 
-    private fun String.processParenthesisExpression(): String {
-        val hasModulo = this.contains("%")
+    private fun Char.isSign() = this == Tokens.ADD || this == Tokens.SUBTRACT
 
-        return parenthesisRegex.replace(this) { matchResult ->
-            val calculated = evalParenthesis(matchResult.value)
-            if (hasModulo) calculated else "($calculated)"
+    private fun String.termEndFrom(start: Int): Int {
+        var i = start
+        while (i < length) {
+            when {
+                this[i] == '(' -> i = (closingParenthesisOf(i) ?: return length) + 1
+                this[i].isSign() && this[i - 1].endsOperand() -> return i
+                else -> i++
+            }
         }
-
+        return length
     }
 
-    private val parenthesisRegex = Regex("""\(([^()]+)\)""")
-    private val relativePercentageRegex = Regex("""(\d+(?:\.\d+)?)\s*([+\-*])\s*(\d+(?:\.\d+)?)%""")
+    private fun String.percentTermEnd(start: Int): Int? {
+        val operandEnd = if (getOrNull(start) == '(') {
+            closingParenthesisOf(start)?.plus(1)
+        } else {
+            numberRegex.matchAt(this, start)?.range?.last?.plus(1)
+        }
+        if (operandEnd == null || getOrNull(operandEnd) != Tokens.MODULO) return null
+        return termEndFrom(operandEnd + 1)
+    }
 
+    private fun String.expandRelativePercentages(): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < length) {
+            val c = this[i]
+            val termEnd = if (c.isSign() && out.isNotEmpty() && out.last().endsOperand()) percentTermEnd(i + 1) else null
+            when {
+                termEnd != null -> {
+                    out.insert(0, '(')
+                        .append(")${Tokens.MULTIPLY}(1")
+                        .append(c)
+                        .append(substring(i + 1, termEnd).expandRelativePercentages())
+                        .append(')')
+                    i = termEnd
+                }
 
+                c == '(' -> {
+                    val close = closingParenthesisOf(i) ?: return out.append(substring(i)).toString()
+                    out.append('(').append(substring(i + 1, close).expandRelativePercentages()).append(')')
+                    i = close + 1
+                }
+
+                else -> out.append(this[i++])
+            }
+        }
+        return out.toString()
+    }
 }
 
 // Prevent factorial freezing the app
 private val MAX_FACTORIAL = BigInteger.valueOf(1_000)
 
-private fun fac(n: BigDecimal): BigDecimal {
-    val limit = n.toBigIntegerExact()
+private fun BigDecimal.fac(): BigDecimal {
+
+
+    require(this >= BigDecimal.ZERO) { "Factorial of a negative number" }
+    require(this.isWholeNumber()) { "Factorial of a non-integer" }
+
+    val limit = toBigIntegerExact()
 
     require(limit <= MAX_FACTORIAL) { "Input too large (max $MAX_FACTORIAL)" }
 
