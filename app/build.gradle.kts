@@ -26,7 +26,11 @@ kotlin {
 
 android {
     namespace = "com.sosauce.vanilla"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.sosauce.cutecalc"
@@ -112,5 +116,6 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.compose.viewmodel)
+    implementation(libs.material.kolor)
     ksp(libs.androidx.room.compiler)
 }

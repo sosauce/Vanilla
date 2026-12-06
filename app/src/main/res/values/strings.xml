@@ -40,6 +40,9 @@
     <string name="colored_operatos">Colored operators</string>
     <string name="swap_zero_and_decimal">Swap zero &amp; decimal</string>
     <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="palette">Palette</string>
+    <string name="font">Font</string>
     <string name="default_text">Default</string>
     <string name="enter_new_value">Enter a new value</string>
     <string name="apply">Apply</string>

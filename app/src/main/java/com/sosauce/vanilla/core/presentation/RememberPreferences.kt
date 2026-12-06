@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sosauce.vanilla.core.data.preferences.PreferencesKeys
 import com.sosauce.vanilla.core.data.preferences.PreferencesKeys.HISTORY_MAX_ITEMS
 import com.sosauce.vanilla.core.data.preferences.dataStore
+import com.sosauce.vanilla.core.domain.CutePaletteStyle
 import com.sosauce.vanilla.core.domain.CuteTheme
 import com.sosauce.vanilla.core.domain.DecimalSeparator
 import com.sosauce.vanilla.core.domain.GroupingSeparator
@@ -62,6 +63,13 @@ fun rememberAppTheme() =
     rememberPreference(
         key = PreferencesKeys.THEME,
         defaultValue = CuteTheme.SYSTEM
+    )
+
+@Composable
+fun rememberPaletteStyle() =
+    rememberPreference(
+        key = PreferencesKeys.PALETTE_STYLE,
+        defaultValue = CutePaletteStyle.FIDELITY
     )
 
 @Composable

@@ -38,6 +38,7 @@ data object PreferencesKeys {
     val SWAP_ZERO_AND_DECIMAL = booleanPreferencesKey("SWAP_ZERO_AND_DECIMAL")
     val DECIMAL_SEPARATOR = stringPreferencesKey("decimal_separator")
     val GROUPING_SEPARATOR = stringPreferencesKey("grouping_separator")
+    val PALETTE_STYLE = stringPreferencesKey("PALETTE_STYLE")
 }
 
 

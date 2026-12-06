@@ -23,14 +23,17 @@ import com.sosauce.nekobites.components.settings.SettingsSwitch
 import com.sosauce.vanilla.R
 import com.sosauce.vanilla.core.designsystem.theme.anyDarkColorScheme
 import com.sosauce.vanilla.core.designsystem.theme.anyLightColorScheme
+import com.sosauce.vanilla.core.domain.CutePaletteStyle
 import com.sosauce.vanilla.core.domain.CuteTheme
 import com.sosauce.vanilla.core.presentation.rememberAppTheme
 import com.sosauce.vanilla.core.presentation.rememberColoredOperators
+import com.sosauce.vanilla.core.presentation.rememberPaletteStyle
 import com.sosauce.vanilla.core.presentation.rememberShowClearButton
 import com.sosauce.vanilla.core.presentation.rememberSwapZeroAndDecimal
 import com.sosauce.vanilla.core.presentation.rememberUseButtonsAnimation
 import com.sosauce.vanilla.core.presentation.rememberUseSystemFont
 import com.sosauce.vanilla.core.presentation.rememberVibration
+import com.sosauce.vanilla.feature.settings.presentation.components.PaletteTile
 
 @Composable
 fun ColumnScope.SettingsLookAndFeel() {
@@ -41,6 +44,7 @@ fun ColumnScope.SettingsLookAndFeel() {
     var showClearButton by rememberShowClearButton()
     var coloredOperators by rememberColoredOperators()
     var swapZeroAndDecimal by rememberSwapZeroAndDecimal()
+    var paletteStyle by rememberPaletteStyle()
     val anyDark = anyDarkColorScheme()
     val anyLight = anyLightColorScheme()
     val isSystemDark = isSystemInDarkTheme()
@@ -76,8 +80,18 @@ fun ColumnScope.SettingsLookAndFeel() {
         )
     )
 
+    val palettes = listOf(
+        CutePaletteStyle.TONAL_SPOT,
+        CutePaletteStyle.EXPRESSIVE,
+        CutePaletteStyle.VIBRANT,
+        CutePaletteStyle.FIDELITY,
+        CutePaletteStyle.NEUTRAL,
+        CutePaletteStyle.MONOCHROME,
+        CutePaletteStyle.FRUIT_SALAD
+    )
+
     SettingsGroup(title = stringResource(R.string.appearance)) {
-        SettingsPicker {
+        SettingsPicker(title = stringResource(R.string.theme)) {
             items(themes) { option ->
                 SelectableTile(
                     selected = theme == option.value,
@@ -93,7 +107,16 @@ fun ColumnScope.SettingsLookAndFeel() {
                 }
             }
         }
-        SettingsPicker {
+        SettingsPicker(title = stringResource(R.string.palette)) {
+            items(palettes) { palette ->
+                PaletteTile(
+                    paletteStyle = palette,
+                    selected = palette == paletteStyle,
+                    onClick = { paletteStyle = palette }
+                )
+            }
+        }
+        SettingsPicker(title = stringResource(R.string.font)) {
             item {
                 FontTile(
                     selected = !useSystemFont,

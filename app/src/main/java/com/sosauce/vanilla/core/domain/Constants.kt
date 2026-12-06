@@ -11,6 +11,16 @@ object CuteTheme {
     const val AMOLED = "AMOLED"
 }
 
+object CutePaletteStyle {
+    const val EXPRESSIVE = "Expressive"
+    const val FIDELITY = "Fidelity"
+    const val TONAL_SPOT = "Tonal spot"
+    const val NEUTRAL = "Neutral"
+    const val VIBRANT = "Vibrant"
+    const val MONOCHROME = "Monochrome"
+    const val FRUIT_SALAD = "Fruit salad"
+}
+
 object DecimalSeparator {
     const val SYSTEM = "SYSTEM"
     const val DOT = "DOT"

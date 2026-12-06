@@ -4,51 +4,70 @@ package com.sosauce.vanilla.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
+import com.materialkolor.DynamicMaterialExpressiveTheme
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.rememberDynamicMaterialThemeState
 import com.sosauce.vanilla.R
-import com.sosauce.vanilla.core.presentation.rememberAppTheme
-import com.sosauce.vanilla.core.presentation.rememberUseSystemFont
+import com.sosauce.vanilla.core.domain.CutePaletteStyle
 import com.sosauce.vanilla.core.domain.CuteTheme
+import com.sosauce.vanilla.core.presentation.rememberAppTheme
+import com.sosauce.vanilla.core.presentation.rememberPaletteStyle
+import com.sosauce.vanilla.core.presentation.rememberUseSystemFont
 
 @Composable
 fun VanillaTheme(
     content: @Composable () -> Unit
 ) {
-
-    val isSystemInDarkTheme = isSystemInDarkTheme()
     val appTheme by rememberAppTheme()
     val useSystemFont by rememberUseSystemFont()
+    val paletteStyle by rememberPaletteStyle()
+    val isDark = isAppInDarkTheme(appTheme)
+    val seedColor = if (isDark) anyDarkColorScheme().primary else anyLightColorScheme().primary
 
-
-    val colorScheme = when (appTheme) {
-        CuteTheme.AMOLED -> anyDarkColorScheme().copy(
-            surface = Color.Black,
-            inverseSurface = Color.White,
-            background = Color.Black,
-        )
-
-        CuteTheme.SYSTEM -> if (isSystemInDarkTheme) anyDarkColorScheme() else anyLightColorScheme()
-        CuteTheme.DARK -> anyDarkColorScheme()
-        CuteTheme.LIGHT -> anyLightColorScheme()
-        else -> anyDarkColorScheme()
-    }
-
-
-
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        content = content,
-        typography = if (useSystemFont) null else GoogleSansFlexTypography
+    val state = rememberDynamicMaterialThemeState(
+        seedColor = seedColor,
+        isDark = isDark,
+        isAmoled = appTheme == CuteTheme.AMOLED,
+        specVersion = ColorSpec.SpecVersion.SPEC_2025,
+        style = paletteStyle.toPaletteStyle()
     )
 
+    DynamicMaterialExpressiveTheme(
+        state = state,
+        motionScheme = MotionScheme.expressive(),
+        typography = if (useSystemFont) MaterialTheme.typography else GoogleSansFlexTypography,
+        content = content
+    )
 }
+
+@Composable
+fun isAppInDarkTheme(appTheme: String): Boolean {
+    val isSystemInDarkTheme = isSystemInDarkTheme()
+    return when (appTheme) {
+        CuteTheme.SYSTEM -> isSystemInDarkTheme
+        CuteTheme.LIGHT -> false
+        else -> true
+    }
+}
+
+fun String.toPaletteStyle(): PaletteStyle =
+    when (this) {
+        CutePaletteStyle.EXPRESSIVE -> PaletteStyle.Expressive
+        CutePaletteStyle.TONAL_SPOT -> PaletteStyle.TonalSpot
+        CutePaletteStyle.NEUTRAL -> PaletteStyle.Neutral
+        CutePaletteStyle.VIBRANT -> PaletteStyle.Vibrant
+        CutePaletteStyle.MONOCHROME -> PaletteStyle.Monochrome
+        CutePaletteStyle.FRUIT_SALAD -> PaletteStyle.FruitSalad
+        else -> PaletteStyle.Fidelity
+    }
 
 val googleSansFlexFontFamily = FontFamily(
     Font(
