@@ -56,8 +56,11 @@ object Evaluator {
     suspend fun eval2(formula: String, precision: Int): Result<String> = withContext(Dispatchers.Default) {
         return@withContext try {
             if (formula.isEmpty()) return@withContext Result.success("")
+            
+            val expression = formula.expandRelativePercentages().replace(Tokens.PI.toString(), "PI")
+
             val result = KEVAL
-                .eval(formula.expandRelativePercentages().replace(Tokens.PI.toString(), "PI"))
+                .eval(expression)
                 .setScale(precision, RoundingMode.HALF_EVEN)
                 .stripTrailingZeros().toPlainString()
             Result.success(result)
