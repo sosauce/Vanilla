@@ -39,7 +39,6 @@ object Evaluator {
             symbol = Tokens.SQUARE_ROOT
             isPrefix = true
             implementation = { arg ->
-                if (arg < BigDecimal.ZERO) throw NegativeSquareRootException()
                 arg.betterSqrt(32)
             }
         }
@@ -134,6 +133,13 @@ private fun BigDecimal.isWholeNumber(): Boolean {
 // Posted by barwnikk
 // Retrieved 2026-05-23, License - CC BY-SA 3.0
 private fun BigDecimal.betterSqrt(scale: Int): BigDecimal {
+
+    val sign = signum()
+
+    if (sign == -1) throw NegativeSquareRootException()
+    if (sign == 0) return BigDecimal.ZERO
+
+
     val two = 2.toBigDecimal()
     var x0 = BigDecimal.ZERO
     var x1 = sqrt(this.toDouble()).toBigDecimal()
